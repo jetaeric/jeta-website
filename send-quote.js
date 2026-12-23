@@ -9,6 +9,7 @@ exports.handler = async (event) => {
   if (d.website) return out(200, { ok: true }); // honeypot: pretend success
   const name = String(d.name || '').trim().slice(0, 200);
   const email = String(d.email || '').trim().slice(0, 200);
+  const phone = String(d.phone || '').trim().slice(0, 60);
   const company = String(d.company || '').trim().slice(0, 200);
   const service = String(d.service || '').trim().slice(0, 200);
   const message = String(d.message || '').trim().slice(0, 5000);
@@ -17,7 +18,7 @@ exports.handler = async (event) => {
   const key = process.env.RESEND_API_KEY;
   if (!key) return out(500, { ok: false, error: 'email is not configured yet' });
 
-  const lines = [['Name', name], ['Email', email], ['Company', company || '-'], ['Service', service || '-']];
+  const lines = [['Name', name], ['Email', email], ['Phone', phone || '-'], ['Company', company || '-'], ['Service', service || '-']];
   const text = lines.map(l => l[0] + ': ' + l[1]).join('\n') + '\n\nMessage:\n' + (message || '-');
   const html = '<table cellpadding="4">' + lines.map(l => `<tr><td><b>${l[0]}</b></td><td>${esc(l[1])}</td></tr>`).join('') +
     '</table><p><b>Message</b><br>' + esc(message || '-').replace(/\n/g, '<br>') + '</p>';
